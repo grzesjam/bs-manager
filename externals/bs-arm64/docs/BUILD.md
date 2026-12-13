@@ -105,7 +105,8 @@ before it is patched. BSManager checks them before it uses them, also from its c
 
 - **A change to `externals/bs-arm64`**, or running it manually (Actions → Native ARM64 runtime →
   Run workflow) → build and package. The tarball and catalog entry are attached to the run as
-  artifacts, e.g. to test on a device before a release.
+  artifacts, e.g. to test on a device before a release. For a manually published runtime, enter a
+  version (such as `0.1.0`) in the workflow's `version` input; otherwise it uses a development version.
 - **Publishing a GitHub release tagged `bs-arm64-v<version>`** → build that version and attach the
   tarball, its checksum and `catalog-entry.json` to the release. A release whose files are already
   attached is never overwritten: the catalog pins the tarball's SHA-256, and a rebuild isn't

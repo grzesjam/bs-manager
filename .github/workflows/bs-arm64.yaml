@@ -20,6 +20,11 @@ on:
     release:
         types: [published]
     workflow_dispatch:
+        inputs:
+            version:
+                description: "Runtime version for a release artifact (for example 0.1.0); leave blank for a development build"
+                required: false
+                type: string
 
 permissions:
     contents: read
@@ -59,9 +64,16 @@ jobs:
               env:
                   BS_ARM64_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
                   TAG: ${{ github.event.release.tag_name }}
+                  VERSION: ${{ inputs.version }}
               run: |
                   if [ -n "$TAG" ]; then
                       export BS_ARM64_VERSION=${TAG#bs-arm64-v}
+                  elif [ -n "$VERSION" ]; then
+                      if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]]; then
+                          echo "Invalid runtime version: $VERSION" >&2
+                          exit 1
+                      fi
+                      export BS_ARM64_VERSION=$VERSION
                   else
                       export BS_ARM64_VERSION=dev-${GITHUB_SHA::7}
                   fi
