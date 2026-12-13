@@ -116,7 +116,8 @@ The build job runs the pinned upstream sources' build code with a read-only toke
 job, which runs nothing from the build, can write to the release.
 
 To make a release reach users, add its `catalog-entry.json` to `assets/jsons/bs-arm64-releases.json`
-(newest first). BSManager reads that file from `master`, so this needs no BSManager release. A
+(newest first). This fork reads that file from `feat/steam-frame-native-arm64`, so this needs no
+BSManager release. A
 release for a new Proton version goes on top; the older release stays in the catalog for users
 still on its Proton. BSManager downloads the tarball from the release with the entry's `tag`; see
 [INSTALL.md](INSTALL.md#getting-a-release) for how it checks and unpacks it.

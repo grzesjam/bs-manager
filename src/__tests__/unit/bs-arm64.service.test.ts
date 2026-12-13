@@ -73,9 +73,12 @@ function asset(version: string, proton: string, sha256 = SHA_A): BsArm64Release[
 }
 
 describe("bs-arm64 release catalog", () => {
-    it("accepts the catalog bundled with BSManager (empty until BSManager's first runtime release)", async () => {
+    it("includes a compatible release for Proton 11.0-3 in the bundled catalog", async () => {
         const bundled = await fs.readJson(path.join(__dirname, "../../../assets/jsons/bs-arm64-releases.json"));
         expect(isBsArm64Catalog(bundled)).toBe(true);
+        const match = findBsArm64Release(bundled, "proton-11.0-3-arm64");
+        expect(match?.release.bsVersions).toContain("1.44.1");
+        expect(match?.asset.sha256).toMatch(/^[a-f0-9]{64}$/);
     });
 
     it("accepts build.sh's catalog entries, with a pinned SHA-256 for every asset", () => {
@@ -164,7 +167,7 @@ describe("findBsArm64Release", () => {
     it("downloads from BSManager's own releases, by the release's tag", () => {
         const match = { release: v051, asset: v051.protonVersions["proton-11.0-3b"] };
         expect(bsArm64DownloadUrl(match))
-            .toBe("https://github.com/Zagrios/bs-manager/releases/download/bs-arm64-v0.5.1/bs-arm64-0.5.1-proton-11.0-3.tar.gz");
+            .toBe("https://github.com/grzesjam/bs-manager/releases/download/bs-arm64-v0.5.1/bs-arm64-0.5.1-proton-11.0-3.tar.gz");
         expect(bsArm64DownloadUrl(match, "yutamago/bs-manager"))
             .toBe("https://github.com/yutamago/bs-manager/releases/download/bs-arm64-v0.5.1/bs-arm64-0.5.1-proton-11.0-3.tar.gz");
     });
@@ -268,7 +271,7 @@ describe("getCatalog", () => {
     });
 
     it("downloads from the repository BSM_BS_ARM64_REPOSITORY names, if it is an owner/repo", () => {
-        expect(service().downloadRepository()).toBe("Zagrios/bs-manager");
+        expect(service().downloadRepository()).toBe("grzesjam/bs-manager");
         env = { BSM_BS_ARM64_REPOSITORY: "yutamago/bs-manager" };
         expect(service().downloadRepository()).toBe("yutamago/bs-manager");
         env = { BSM_BS_ARM64_REPOSITORY: "evil.com/x/../y" };
@@ -300,7 +303,7 @@ describe("toBsArm64CustomError", () => {
 describe("install / uninstall", () => {
     const VERSION = { BSVersion: "1.44.1" } as BSVersion;
     const NAME = "bs-arm64-0.5.0-proton-11.0-3";
-    const URL = `https://github.com/Zagrios/bs-manager/releases/download/bs-arm64-v0.5.0/${NAME}.tar.gz`;
+    const URL = `https://github.com/grzesjam/bs-manager/releases/download/bs-arm64-v0.5.0/${NAME}.tar.gz`;
 
     let device: BsArm64Device;
     let service: BsArm64Service;
@@ -435,7 +438,7 @@ describe("install / uninstall", () => {
     it("downloads from the developer's repository when BSM_BS_ARM64_REPOSITORY is set", async () => {
         internals.env = { BSM_BS_ARM64_REPOSITORY: "yutamago/bs-manager" };
         await install();
-        expect(downloads).toEqual([URL.replace("Zagrios/", "yutamago/")]);
+        expect(downloads).toEqual([URL.replace("grzesjam/", "yutamago/")]);
     });
 
     it("reports the installer's errors with their code", async () => {

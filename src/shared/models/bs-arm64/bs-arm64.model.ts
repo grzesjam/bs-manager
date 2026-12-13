@@ -8,15 +8,16 @@
  * Nothing from the release is run: BSManager installs it.
  */
 
-export const BS_ARM64_REPOSITORY = "Zagrios/bs-manager";
+export const BS_ARM64_REPOSITORY = "grzesjam/bs-manager";
+const BS_ARM64_CATALOG_BRANCH = "feat/steam-frame-native-arm64";
 
 // Where the runtime's source and build are, for the Launch tab's link
-export const BS_ARM64_SOURCE_URL = `https://github.com/${BS_ARM64_REPOSITORY}/tree/master/externals/bs-arm64`;
+export const BS_ARM64_SOURCE_URL = `https://github.com/${BS_ARM64_REPOSITORY}/tree/${BS_ARM64_CATALOG_BRANCH}/externals/bs-arm64`;
 
 // Catalog of reviewed releases, bundled with BSManager and refreshed from this repository like
 // bs-versions.json, so a new release or Proton version needs a catalog update, not a BSManager release
 export const BS_ARM64_RELEASES_FILE = "bs-arm64-releases.json";
-export const BS_ARM64_RELEASES_URL = `https://raw.githubusercontent.com/${BS_ARM64_REPOSITORY}/master/assets/jsons/${BS_ARM64_RELEASES_FILE}`;
+export const BS_ARM64_RELEASES_URL = `https://raw.githubusercontent.com/${BS_ARM64_REPOSITORY}/${BS_ARM64_CATALOG_BRANCH}/assets/jsons/${BS_ARM64_RELEASES_FILE}`;
 
 export interface BsArm64ReleaseAsset {
     // Release asset to install, e.g. "bs-arm64-0.5.0-proton-11.0-3.tar.gz"
