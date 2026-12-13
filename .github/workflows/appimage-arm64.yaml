@@ -1,0 +1,91 @@
+# Push v<version>-frame* to publish, or run manually to build an artifact only.
+name: AppImage ARM64
+
+on:
+    push:
+        tags: ["v*-frame*"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    appimage:
+        runs-on: ubuntu-24.04-arm
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  persist-credentials: false
+
+            - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+              with:
+                  version: 10.34.4
+
+            - uses: ./.github/actions/setup-downloader
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+                  cache: "pnpm"
+                  cache-dependency-path: |
+                      pnpm-lock.yaml
+                      release/app/pnpm-lock.yaml
+
+            - run: pnpm install --frozen-lockfile # NOSONAR
+            - run: pnpm run build-rust-scripts
+            - run: pnpm run build
+
+            - name: Build AppImage
+              env:
+                  REPOSITORY_OWNER: ${{ github.repository_owner }}
+              run: |
+                  args=(--config electron-builder.config.js --publish never --linux AppImage --arm64
+                        "-c.publish.owner=$REPOSITORY_OWNER" "-c.toolsets.appimage=1.0.3")
+                  if [ "$GITHUB_REF_TYPE" = tag ]; then
+                      args+=("-c.extraMetadata.version=${GITHUB_REF_NAME#v}")
+                  fi
+                  pnpm exec electron-builder "${args[@]}"
+                  cp scripts/install-steam-frame.sh release/build/install.sh
+                  (cd release/build && sha256sum *.AppImage install.sh > SHA256SUMS)
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: bsmanager-appimage-arm64
+                  if-no-files-found: error
+                  path: |
+                      release/build/*.AppImage
+                      release/build/latest-linux-arm64.yml
+                      release/build/install.sh
+                      release/build/SHA256SUMS
+
+    release:
+        if: github.ref_type == 'tag'
+        needs: appimage
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: bsmanager-appimage-arm64
+                  path: dist
+
+            - name: Create release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  cat > notes.md <<EOF
+                  BSManager for ARM64 Linux (Steam Frame).
+
+                  Install or update (menu entry and OneClick links):
+                  \`\`\`sh
+                  curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/latest/download/install.sh | bash
+                  \`\`\`
+                  Alternatively, download the AppImage and run it directly.
+
+                  Unofficial fork of [BSManager](https://github.com/Zagrios/bs-manager).
+                  EOF
+                  gh release create "$GITHUB_REF_NAME" dist/*.AppImage \
+                      dist/latest-linux-arm64.yml dist/install.sh dist/SHA256SUMS \
+                      --repo "$GITHUB_REPOSITORY" --verify-tag \
+                      --title "BSManager $GITHUB_REF_NAME (ARM64 / Steam Frame)" --notes-file notes.md
